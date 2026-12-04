@@ -6,7 +6,7 @@
 // the same output. There is no network access, no randomness and no use
 // of the clock anywhere in this program.
 
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,4 +20,14 @@ if (!existsSync(source)) {
 
 mkdirSync("/output", { recursive: true });
 copyFileSync(source, target);
+
+const writtenBytes = statSync(target).size;
+const expectedBytes = statSync(source).size;
+if (writtenBytes !== expectedBytes) {
+  throw new Error(
+    "entry.png copy is incomplete: wrote " + writtenBytes + " bytes to " + target +
+    " but the source " + source + " has " + expectedBytes + " bytes",
+  );
+}
+
 console.log("wrote " + target);
